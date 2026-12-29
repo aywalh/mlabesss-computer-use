@@ -4,7 +4,7 @@ import ctypes, glob, json, os, subprocess, sys, tempfile, threading, time
 from PIL import Image
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = os.path.dirname(os.path.abspath(__file__)); TOOL = os.path.join(os.path.dirname(HERE), 'mlabesss-computer-use.py')
-TMP = os.path.join(tempfile.gettempdir(), 'mlabesss-selftest'); os.makedirs(TMP, exist_ok=True)
+TMP = os.path.join(os.path.realpath(tempfile.gettempdir()), 'mlabesss-selftest'); os.makedirs(TMP, exist_ok=True)
 MON = os.environ.get('VUI_MON')
 if not MON:
     try: MON = open(os.path.join(HERE, '..', 'monitor.txt'), encoding='utf-8').read()

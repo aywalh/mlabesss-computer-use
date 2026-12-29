@@ -742,7 +742,12 @@ def touch(h, agent):
 def install(pid):
     """One Frida attach per target process: install the (eternal) hooks if needed, return the state block address."""
     import frida
-    sess = frida.attach(pid); err = lambda m, d: m['type'] == 'error' and print('hook error:', m.get('description'), file=sys.stderr)
+    for left in (4, 3, 2, 1, 0):   # agents starting at the same moment race for Frida's helper file
+        try: sess = frida.attach(pid); break
+        except frida.PermissionDeniedError as e:
+            if not left or 'frida-helper' not in str(e): raise
+            time.sleep(0.5)
+    err = lambda m, d: m['type'] == 'error' and print('hook error:', m.get('description'), file=sys.stderr)
     ins = sess.create_script(INSTALL); ins.on('message', err); ins.load(); api = ins.exports_sync
     try: addr = api.state()
     except Exception: sys.exit('abort: this app does not allow a virtual mouse (it blocks added code). Nothing was touched. For web pages use browser tools.')
