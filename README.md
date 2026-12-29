@@ -6,9 +6,9 @@
   <img align="top" width="100%" src="docs/run-top.webp" alt="Yellow, green and blue mouse pointers with eyes hop down a staircase of keys that spell mlabesss.">
 </picture>
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (max-width: 767px)" srcset="docs/run-small-still.webp">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 1279px)" srcset="docs/run-small-still.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/run-still.webp">
-  <source media="(max-width: 767px)" srcset="docs/run-small.webp">
+  <source media="(max-width: 1279px)" srcset="docs/run-small.webp">
   <img align="right" width="400" src="docs/run.webp" alt="The pointers run on down the page: they slide down a loading bar, ride a switch until it turns green, take a loading ring like a big wheel, sneak past behind a window, bounce off a red button and dive into a pool, where a white pointer with sunglasses floats in a swim ring.">
 </picture>
 </p>
@@ -85,24 +85,6 @@ Two agents, two apps, at the same time. Nothing here is drawn, this is a recordi
   <img width="100%" src="docs/demo.webp" alt="Two app windows. A blue pointer named claude fills in a shopping list while an orange pointer named codex switches on settings in a music player.">
 </picture>
 
-## Install
-
-You need Windows 10 or 11 and [Python](https://www.python.org/downloads/windows/) 3.11 or newer (64 bit). No admin rights.
-
-```powershell
-git clone https://github.com/aywalh/mlabesss-computer-use
-cd mlabesss-computer-use
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
-
-This adds the skill to Claude Code and Codex if they are on your PC. Keep the folder where it is, the skill links to it.
-
-Then start a new chat and ask for something:
-
-> Open the settings in my music player and turn on crossfade.
-
-To remove it, run the last command again with `-Uninstall` at the end.
-
 ## All commands
 
 | Command | What it does |
@@ -125,12 +107,55 @@ $PY = ".venv\Scripts\python.exe"; $VUI = "mlabesss-computer-use.py"
 
 It can also [record an app and measure its animations](REFERENCE.md#recording-and-animation-timing).
 
-## How it works
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 1279px)" srcset="docs/low-small-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/low-still.webp">
+  <source media="(max-width: 1279px)" srcset="docs/low-small.webp">
+  <img align="right" width="400" src="docs/low.webp" alt="The run goes on: pointers jump out of a folder, bounce on two chat bubbles, ride a slider down and land on a check box that turns green.">
+</picture>
+
+### Install
+
+You need Windows 10 or 11 and [Python](https://www.python.org/downloads/windows/) 3.11 or newer (64 bit). No admin rights.
+
+```powershell
+git clone https://github.com/aywalh/mlabesss-computer-use
+cd mlabesss-computer-use
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+This adds the skill to Claude Code and Codex if they are on your PC. Keep the folder where it is, the skill links to it.
+
+To remove it, run the last command again with `-Uninstall` at the end.
+
+### Ask for something
+
+Start a new chat and say what you want:
+
+> Open the settings in my music player and turn on crossfade.
+
+### How it works
 
 A small [Frida](https://frida.re) script inside the app answers its questions about mouse, keys and focus. Clicks and keys arrive as normal window messages. Labels come from Windows UI Automation, the same interface screen readers use.
 
 Electron apps work. Chrome, Edge and other current Chromium browsers block it. Games and apps without labels are used by screenshot and position. [All limits](REFERENCE.md#limits)
 
-Want to check it on your PC? `.venv\Scripts\python.exe selftest\selftest.py` builds a small test app and tries every feature on it.
+### Check it on your PC
 
-[Report a bug](https://github.com/aywalh/mlabesss-computer-use/issues) · [What's new](CHANGELOG.md) · [MIT License](LICENSE) · Made by [aywalh](https://github.com/aywalh)
+This builds a small test app and tries every feature on it:
+
+```powershell
+.venv\Scripts\python.exe selftest\selftest.py
+```
+
+<p>
+<br clear="all">
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 1279px)" srcset="docs/end-small-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/end-still.webp">
+  <source media="(max-width: 1279px)" srcset="docs/end-small.webp">
+  <img align="top" width="100%" src="docs/end.webp" alt="The pointers run along keys that spell aywalh and click a red mouse at the end of the cord.">
+</picture>
+</p>
+
+<p align="center">Made by <a href="https://github.com/aywalh"><b>aywalh</b></a><br><a href="https://github.com/aywalh/mlabesss-computer-use/issues">Report a bug</a> · <a href="CHANGELOG.md">What's new</a> · <a href="LICENSE">MIT License</a></p>
