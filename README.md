@@ -1,97 +1,89 @@
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/hero.png">
-  <img width="100%" src="docs/hero.webp" alt="Three clay mouse pointers with eyes jump across big keys that spell mlabesss.">
-</picture>
-
 # mlabesss Computer Use
 
-Your AI agent gets its own mouse and keyboard for Windows apps.
+<p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/run-top-still.webp">
+  <img align="top" width="100%" src="docs/run-top.webp" alt="Yellow, green and blue mouse pointers with eyes hop down a staircase of keys that spell mlabesss.">
+</picture>
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 767px)" srcset="docs/run-small-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/run-still.webp">
+  <source media="(max-width: 767px)" srcset="docs/run-small.webp">
+  <img align="right" width="400" src="docs/run.webp" alt="The pointers run on down the page: they slide down a loading bar, ride a switch until it turns green, take a loading ring like a big wheel, sneak past behind a window, bounce off a red button and dive into a pool, where a white pointer with sunglasses floats in a swim ring.">
+</picture>
+</p>
+
+Your AI agent gets its own mouse and keyboard for Windows apps. Yours stays free.
 
 For Claude Code, Codex and any command line. Free and open source.
 
-**[Install](#install)** · [Commands](#it-clicks-by-name) · [Safety](#one-button-stops-them-all) · [Reference](REFERENCE.md)
+**[Install](#install)** · [All commands](#all-commands) · [Reference](REFERENCE.md)
+
+### It clicks by name
+
+No guessing where a button is. The agent reads what is on screen as text and says what it wants:
+
+```powershell
+look --title "Player"
+click "Settings"
+type "Lemons" --into "New item"
+set "Crossfade" on
+scroll to "Weekly summary"
+```
+
+`set` leaves a switch alone if it is on already. `type` checks that the text arrived.
 
 <br>
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/yours.png">
-  <img width="100%" src="docs/yours.webp" alt="A white mouse pointer with sunglasses floats in a swim ring.">
-</picture>
+### It waits its turn
 
-## Yours stays free
+Apps take a moment. After each step the tool waits until the app has reacted, then tells the agent what changed:
 
-The agent works in the app you name. Your cursor doesn't move and your window stays in front, so you just carry on.
+```
+'Crossfade' is now on
+new on screen:
+  text    328,364  'Coffee beans'
+  button  718,147  'Add'
+```
 
-Every agent has its own pointer and colour. This is a real recording, two agents in two apps at the same time:
+If a label doesn't exist, the agent gets the closest ones. It rarely needs a screenshot.
+
+<br>
+
+### It works behind your window
+
+The agent works in the app you name, even when other windows cover it. Your cursor doesn't move and your window stays in front, so you just keep typing.
+
+Several agents can work at once, each in its own app. Every one has its own pointer, colour and glow, so you see who is doing what.
+
+<br><br>
+
+### One button stops them all
+
+Press **Ctrl+Alt+F12** while a glow is visible. Every app is yours again, and nothing continues until you allow it.
+
+An agent can do in an app whatever you can do there. Watch it when it matters.
+
+Password fields are never read. The tool itself sends nothing over the internet. Your agent does see the text and pictures it asks for.
+
+**Keep it away from online games with anti-cheat.** It adds code to the app it operates, and that can get you banned.
+
+<br>
+
+### And you?
+
+You have the afternoon off.
+
+<br clear="all">
+
+## See it for real
+
+Two agents, two apps, at the same time. Nothing here is drawn, this is a recording.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo-still.png">
   <img width="100%" src="docs/demo.webp" alt="Two app windows. A blue pointer named claude fills in a shopping list while an orange pointer named codex switches on settings in a music player.">
 </picture>
-
-<br>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/switches.png">
-  <img width="100%" src="docs/switches.webp" alt="An orange pointer rides the knob of a big switch until it turns green, then jumps to the next one.">
-</picture>
-
-## It clicks by name
-
-No guessing where a button is. The agent reads what is on screen as text and says what it wants:
-
-```powershell
-look --title "Player"                      # what is on screen
-click "Settings"                           # click it by its label
-type "Lemons" --into "New item" --enter    # type, and check that it arrived
-set "Crossfade" on                         # leaves it alone if it is on already
-scroll to "Weekly summary"
-```
-
-After each step it is told what changed. If a label doesn't exist, it gets the closest ones. It rarely needs a screenshot.
-
-<details>
-<summary><b>All commands</b></summary>
-
-<br>
-
-| Command | What it does |
-|---|---|
-| `look` | Lists buttons, fields and switches with their state |
-| `click "Label"` | Clicks. `dclick`, `rclick` and `hover` work the same way |
-| `type "text" --into "Field"` | Types and checks the result. `--clear` empties the field first |
-| `set "Label" on` | Switches something on or off |
-| `scroll down 5`, `scroll to "Label"` | Scrolls |
-| `key ctrl+s`, `drag`, `wait "text"` | Keys, dragging, waiting |
-| `shot out.png` | Takes a picture of the app |
-| `release` | Gives the app back to you |
-
-Join steps with `then` to do them in one go. To type them yourself, put the Python and the script in front:
-
-```powershell
-$PY = ".venv\Scripts\python.exe"; $VUI = "mlabesss-computer-use.py"
-& $PY $VUI click "Settings" then type "sound" --into "Search" then set "Crossfade" on --title "Player"
-```
-
-It can also [record an app and measure its animations](REFERENCE.md#recording-and-animation-timing).
-
-</details>
-
-<br>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/stop.png">
-  <img width="100%" src="docs/stop.png" alt="The white pointer jumps on a big red button and all the coloured pointers fall over.">
-</picture>
-
-## One button stops them all
-
-Press **Ctrl+Alt+F12** while a glow is visible. Every app is yours again, and nothing continues until you allow it.
-
-- An agent can do in an app whatever you can do there. Watch it when it matters.
-- **Keep it away from online games with anti-cheat.** It adds code to the app it operates, and that can get you banned.
-- Password fields are never read.
-- The tool itself sends nothing over the internet. Your agent does see the text and pictures it asks for.
 
 ## Install
 
@@ -111,6 +103,28 @@ Then start a new chat and ask for something:
 
 To remove it, run the last command again with `-Uninstall` at the end.
 
+## All commands
+
+| Command | What it does |
+|---|---|
+| `look` | Lists buttons, fields and switches with their state |
+| `click "Label"` | Clicks. `dclick`, `rclick` and `hover` work the same way |
+| `type "text" --into "Field"` | Types and checks the result. `--clear` empties the field first, `--enter` confirms |
+| `set "Label" on` | Switches something on or off |
+| `scroll down 5`, `scroll to "Label"` | Scrolls |
+| `key ctrl+s`, `drag`, `wait "text"` | Keys, dragging, waiting |
+| `shot out.png` | Takes a picture of the app |
+| `release` | Gives the app back to you |
+
+Join steps with `then` to do them in one go. To type them yourself, put the Python and the script in front:
+
+```powershell
+$PY = ".venv\Scripts\python.exe"; $VUI = "mlabesss-computer-use.py"
+& $PY $VUI click "Settings" then type "sound" --into "Search" then set "Crossfade" on --title "Player"
+```
+
+It can also [record an app and measure its animations](REFERENCE.md#recording-and-animation-timing).
+
 ## How it works
 
 A small [Frida](https://frida.re) script inside the app answers its questions about mouse, keys and focus. Clicks and keys arrive as normal window messages. Labels come from Windows UI Automation, the same interface screen readers use.
@@ -118,12 +132,5 @@ A small [Frida](https://frida.re) script inside the app answers its questions ab
 Electron apps work. Chrome, Edge and other current Chromium browsers block it. Games and apps without labels are used by screenshot and position. [All limits](REFERENCE.md#limits)
 
 Want to check it on your PC? `.venv\Scripts\python.exe selftest\selftest.py` builds a small test app and tries every feature on it.
-
-<br>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/crew.png">
-  <img width="100%" src="docs/crew.png" alt="Five pointers in a row do the wave.">
-</picture>
 
 [Report a bug](https://github.com/aywalh/mlabesss-computer-use/issues) · [What's new](CHANGELOG.md) · [MIT License](LICENSE) · Made by [aywalh](https://github.com/aywalh)
