@@ -1,0 +1,25 @@
+name: test
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  selftest:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { bits: [64, 32] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Big enough screen
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Install
+        shell: powershell
+        run: .\install.ps1 -NoLink
+      - name: Self-test
+        run: .venv\Scripts\python.exe selftest\selftest.py ${{ matrix.bits }}

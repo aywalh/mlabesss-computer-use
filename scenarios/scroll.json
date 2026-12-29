@@ -1,0 +1,2 @@
+{"note": "TEMPLATE: 1 notch down, then 3, then 3 up (smooth-scroll easing shows in analyze).", "dur": 2.0, "steps": [
+ ["move", 600, 400, 0], ["wheel", 1], ["wait", 400], ["wheel", 3], ["wait", 500], ["wheel", -3], ["wait", 500]]}

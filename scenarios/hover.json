@@ -1,0 +1,2 @@
+{"note": "TEMPLATE: hover in, rest, hover along a list, leave. Replace coords from a `shot`.", "dur": 1.5, "steps": [
+ ["move", 600, 150, 0], ["wait", 200], ["move", 600, 175, 0], ["wait", 300], ["move", 600, 300, 250], ["wait", 300], ["move", 20, 500, 0], ["wait", 300]]}

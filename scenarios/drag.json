@@ -1,0 +1,2 @@
+{"note": "TEMPLATE: press, drag 600 ms, release (selection rectangles, sliders, splitters).", "dur": 1.8, "steps": [
+ ["move", 300, 150, 0], ["down"], ["move", 300, 400, 600], ["wait", 300], ["up"], ["wait", 300]]}
