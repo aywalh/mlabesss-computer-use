@@ -64,7 +64,7 @@ Press **Ctrl+Alt+F12** while a glow is visible. Every app is yours again, and no
 
 An agent can do in an app whatever you can do there. Watch it when it matters.
 
-Password fields are never read. The tool itself sends nothing over the internet. Your agent does see the text and pictures it asks for.
+Password fields are never read. The tool sends nothing about you over the internet; once a day it asks GitHub whether there is a new version, and `update off` stops even that. Your agent does see the text and pictures it asks for.
 
 **Keep it away from online games with anti-cheat.** It adds code to the app it operates, and that can get you banned.
 
@@ -126,7 +126,15 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 This adds the skill to Claude Code and Codex if they are on your PC. Keep the folder where it is, the skill links to it.
 
-To remove it, run the last command again with `-Uninstall` at the end.
+When a new version is out, your agent tells you. Say yes, or run it yourself:
+
+```powershell
+.venv\Scripts\python.exe mlabesss-computer-use.py update
+```
+
+If the new version doesn't work on your PC, the old one comes back by itself.
+
+To remove it, run the `install.ps1` command again with `-Uninstall` at the end.
 
 ### Ask for something
 

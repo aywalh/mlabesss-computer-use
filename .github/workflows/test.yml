@@ -23,3 +23,5 @@ jobs:
         run: .\install.ps1 -NoLink
       - name: Self-test
         run: .venv\Scripts\python.exe selftest\selftest.py ${{ matrix.bits }}
+      - name: Update test
+        run: .venv\Scripts\python.exe selftest\updatetest.py

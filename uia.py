@@ -1,5 +1,5 @@
 """Tiny UI Automation client (raw COM through ctypes, no extra package): read the labelled controls of a window."""
-import ctypes, ctypes.wintypes as wt, difflib, time
+import ctypes, ctypes.wintypes as wt, time
 
 V = ctypes.c_void_p
 ole, oa = ctypes.windll.ole32, ctypes.windll.oleaut32
@@ -122,6 +122,26 @@ def focused_value(h):
         for x in (e, root, cond, cache): drop(x)
 
 
+def reveal(hwnds, text):
+    """Ask the control labelled text to scroll itself into view. False when there is none or it cannot do that."""
+    for flags in (1, 3):   # ignore case; then also part of the label
+        for h in hwnds:
+            cond = root = arr = None; v = VARIANT(); v.vt = 8; v.val = oa.SysAllocString(text.strip())
+            try:
+                cond = get(auto(), 24, (ctypes.c_int, VARIANT, ctypes.c_int), P_NAME, v, flags); root = get(auto(), 6, (V,), h)
+                arr = get(root, 6, (ctypes.c_int, V), 7, cond)   # FindAll in the whole window
+                for i in range(min(5, get(arr, 3, out=ctypes.c_int).value) if arr else 0):
+                    e = get(arr, 4, (ctypes.c_int,), i); p = None
+                    try:
+                        p = get(e, 16, (ctypes.c_int,), 10017)   # ScrollItemPattern
+                        if p: call(p, 3, ()); return True
+                    except OSError: pass
+                    finally: drop(p); drop(e)
+            except OSError: pass
+            finally: [drop(x) for x in (arr, root, cond)]; oa.VariantClear(ctypes.byref(v))
+    return False
+
+
 def plain(s): return s.replace('&', '').replace('…', '').replace('...', '').strip().casefold()
 
 
@@ -150,6 +170,7 @@ def controls(hwnds):
 
 def similar(els, text, n=5):
     """Labels that come closest to text, for the message after a miss."""
+    import difflib
     words = {w[:6] for w in plain(text).split() if len(w) > 2}; seen = {}
     for e in els:
         p = plain(e['name'])

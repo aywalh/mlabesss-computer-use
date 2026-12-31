@@ -72,16 +72,33 @@ Each Claude Code or Codex session gets its own name, colour, pointer and glow. `
 ```
 $PY $VUI agents                               who uses which app right now
 $PY $VUI claim --hwnd A,B --task "compare"    reserve apps
-$PY $VUI pointer off --all                    remove the pointers
+$PY $VUI pointer off --all                    hide the pointers until the next action
 ```
 
-Pointer and glow are separate windows that let clicks through and do not show up in screenshots. `VUI_DEMO=1` makes them visible for screen recorders.
+One small background process draws pointer and glow for all agents. It ends one second after the last app was given back; after that nothing of the tool is running. Pointer and glow are separate windows that let clicks through and do not show up in screenshots. `VUI_DEMO=1` makes them visible for screen recorders.
 
 ## Emergency stop
 
 `panic`, or Ctrl+Alt+F12 while a glow is visible, hands every app back at once. After that every action is refused until `resume`. An agent runs `resume` only when the user agrees.
 
+If an app does not confirm that it is free again, `panic` and `release` say so and end with exit code 1.
+
+## Updates
+
+```
+$PY $VUI update          install the newest release
+$PY $VUI update check    only ask which one is the newest
+$PY $VUI update off      no daily look any more (`on` brings it back)
+```
+
+Only published releases are installed, never unfinished work from the repository. Packages are checked against the hashes in `requirements.txt`. The new version then has to pass `check` on this PC; if it fails, the old one is put back. Files you changed yourself stop the update instead of being overwritten. It needs the folder from `git clone`.
+
+Once a day, after a `release`, a separate process opens the address of the newest release on GitHub. It sends the name of this tool and nothing else, and it never installs anything.
+
 ## How it works
+
+After every action the tool watches the app instead of waiting a fixed time: it is done when the picture stands still and the labels have changed. If nothing changes, it moves the virtual mouse onto the same spot once, because browsers on a busy PC sometimes hold back the finished picture until the next input. An app that is still computing gets up to 2.5 seconds, one that rests about 0.6.
+
 
 A small [Frida](https://frida.re) script in the target app answers its questions about mouse position, pressed keys and focus. The input itself arrives as normal window messages. The real cursor, keyboard and foreground window stay with the user. Labels come from Windows UI Automation; in Chromium and Electron apps the tool also asks the page what is really on top at a point, so it does not click through a dialog.
 
@@ -100,6 +117,7 @@ The hooks are installed once and stay idle after `release`. Restarting the app r
 ```
 $PY selftest/selftest.py 64
 $PY selftest/selftest.py 32
+$PY selftest/updatetest.py
 ```
 
 Builds a small test app with the C# compiler that comes with Windows and checks every feature against it. Needs a 1920x1080 screen. Run both after every change.

@@ -2,3 +2,5 @@
 __pycache__/
 vui-out/
 monitor.txt
+update-off.txt
+update-seen.txt

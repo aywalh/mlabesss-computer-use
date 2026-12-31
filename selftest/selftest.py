@@ -3,7 +3,7 @@
 import ctypes, glob, json, os, subprocess, sys, tempfile, threading, time
 from PIL import Image
 sys.stdout.reconfigure(encoding='utf-8')
-HERE = os.path.dirname(os.path.abspath(__file__)); TOOL = os.path.join(os.path.dirname(HERE), 'mlabesss-computer-use.py')
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); TOOL = os.path.join(ROOT, 'mlabesss-computer-use.py')
 TMP = os.path.join(os.path.realpath(tempfile.gettempdir()), 'mlabesss-selftest'); os.makedirs(TMP, exist_ok=True)
 MON = os.environ.get('VUI_MON')
 if not MON:
@@ -18,7 +18,7 @@ bad = []
 class Rig:
     def __init__(self, bit, i):
         self.dir = os.path.join(TMP, f'{bit}-{i}'); os.makedirs(self.dir, exist_ok=True); self.log = os.path.join(self.dir, 'log.txt'); open(self.log, 'w').close()
-        self.bit, self.env = bit, dict(os.environ, VUI_STATE_DIR=tempfile.mkdtemp(prefix='state', dir=self.dir), VUI_AGENT=f'test{bit}-{i}')
+        self.bit, self.env = bit, dict(os.environ, VUI_STATE_DIR=tempfile.mkdtemp(prefix='state', dir=self.dir), VUI_AGENT=f"test{bit}-{i}", VUI_NO_UPDATE="1")
         exe = os.path.join(self.dir, f'mlabesss_testapp{bit}.exe')
         subprocess.run([os.path.join(NET, 'Framework64', 'v4.0.30319', 'csc.exe'), '/nologo', '/codepage:65001', '/target:winexe', f'/platform:x{"64" if bit == "64" else "86"}',
                         f'/out:{exe}', os.path.join(HERE, 'testapp.cs')], check=True, stdout=subprocess.DEVNULL)
@@ -46,10 +46,10 @@ class Rig:
 
     def hooks(self):
         """Is the fake input switched on in the app?"""
-        src = ("import importlib.util as i,sys,ctypes,json,os;s=i.spec_from_file_location('n',sys.argv[1]);n=i.module_from_spec(s);s.loader.exec_module(n);k=n.k32;"
+        src = ("import sys,ctypes,os;sys.path.insert(0,sys.argv[1]);import tool as n;k=n.k32;"
                "k.ReadProcessMemory.argtypes=[n.V,n.V,n.V,ctypes.c_size_t,n.V];d=n.load_json(os.path.join(n.STATE_DIR,sys.argv[2]+'.json'));b=ctypes.create_string_buffer(2);"
                "k.ReadProcessMemory(k.OpenProcess(0x10,False,int(sys.argv[2])),int(d['addr'],16),b,2,None);print(b.raw[0])")
-        return int(subprocess.run([sys.executable, '-c', src, TOOL, str(self.p.pid)], capture_output=True, text=True, env=self.env).stdout)
+        return int(subprocess.run([sys.executable, '-c', src, ROOT, str(self.p.pid)], capture_output=True, text=True, env=self.env).stdout)
 
 
 def t_click_covered(r):
@@ -135,9 +135,31 @@ def t_race(r):
 
 
 def t_panic(r):
-    r.do(['move', 100, 300]); src = "import importlib.util as i,sys;s=i.spec_from_file_location('n',sys.argv[1]);n=i.module_from_spec(s);s.loader.exec_module(n);n.pointers=lambda:[];print(n.panic())"   # leaves overlays of real agents alone
-    out = subprocess.run([sys.executable, '-c', src, TOOL], capture_output=True, text=True, env=r.env).stdout; assert out.strip() == '1', out
+    r.do(['move', 100, 300]); out = r.tool('panic'); assert '1 app(s) handed back' in out, out
     assert r.hooks() == 0; assert 'emergency stop' in r.tool('do', '[["wait",1]]', '--hwnd', r.h, code=1); r.tool('resume'); r.do(['wait', 1])
+
+
+def t_handed_back_or_said(r):
+    """An app that does not confirm its release must be reported and stay marked, never counted as free."""
+    r.do(['move', 100, 300]); src = ("import sys,os;sys.path.insert(0,sys.argv[1]);import tool as n;p=int(sys.argv[2]);f=os.path.join(n.STATE_DIR,f'{p}.json');d=n.load_json(f);"
+                                     "good=d['addr'];d['addr']='0x10';a=n.hands_off(p,d);b=d.get('idle');d['addr']=good;print(a,b,n.hands_off(p,d),d['idle'])")
+    out = subprocess.run([sys.executable, '-c', src, ROOT, str(r.p.pid)], capture_output=True, text=True, env=r.env); assert out.stdout.split() == ['False', 'False', 'True', 'True'], out.stdout + out.stderr
+    assert r.hooks() == 0
+def overlays(r):
+    """Overlay processes of this test's own state folder."""
+    src = "import sys;sys.path.insert(0,sys.argv[1]);import tool as n;m=n.k32.OpenMutexW;m.restype=n.V;m.argtypes=[n.wt.DWORD,n.wt.BOOL,n.wt.LPCWSTR];print(int(bool(m(0x100000,False,n.overlay_name()))))"
+    return int(subprocess.run([sys.executable, '-c', src, ROOT], capture_output=True, text=True, env=r.env).stdout)
+def windows_named(*titles):
+    u = ctypes.windll.user32; u.FindWindowW.restype = ctypes.c_void_p; return [t for t in titles if u.FindWindowW(None, t) and u.IsWindowVisible(ctypes.c_void_p(u.FindWindowW(None, t)))]
+def t_overlay_comes_and_goes(r):
+    """Pointer and glow show while the app is used; after `release` nothing of this tool keeps running."""
+    names = f'vui border: {r.p.pid}', f'vui pulse: {r.p.pid}', 'vui pointer: ' + r.env['VUI_AGENT']; r.tool('click', '100', '300', '--hwnd', r.h)
+    for _ in range(50):
+        if len(windows_named(*names)) == 3: break
+        time.sleep(0.1)
+    else: raise AssertionError(f'only {windows_named(*names)}')
+    r.tool('click', '100', '300', '--no-pointer'); time.sleep(0.5); assert windows_named(*names) == [*names[:2]], windows_named(*names)
+    r.tool('release'); time.sleep(3); assert not windows_named(*names) and not overlays(r), 'the overlay stayed'
 
 
 def play(bit, i):
@@ -156,5 +178,4 @@ def play(bit, i):
 ts = [threading.Thread(target=play, args=(b, 3 * j + k)) for j, b in enumerate(bits) for k in range(3)]
 for t in ts: t.start()
 for t in ts: t.join()
-for i in range(4): subprocess.run([sys.executable, TOOL, 'pointer', 'off', '--agent', f'a{i}'], capture_output=True)   # overlays of the race test
 print('ALL OK' if not bad else f'{len(bad)} FAILED'); sys.exit(bool(bad))
