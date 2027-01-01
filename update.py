@@ -1,7 +1,7 @@
 """`update`: bring this folder to the newest release. Only published releases count, never half-finished work, and the
 old version comes back when the new one does not pass its own check. Installing always needs the command; on its own the
 tool only looks once a day whether there is something new (`update off` stops that)."""
-import os, re, subprocess, sys, time
+import os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 VERSION = '1.1.0'
@@ -46,6 +46,11 @@ def git(*a):
     return r.stdout.strip()
 
 
+def swap(*a):
+    """A git command that exchanges files. Python recognises its compiled copies by size and second, so drop them too."""
+    git(*a); shutil.rmtree(os.path.join(HERE, '__pycache__'), ignore_errors=True)
+
+
 def packages():
     with open(os.path.join(HERE, 'requirements.txt'), 'rb') as f: return f.read().replace(b'\r\n', b'\n')
 
@@ -66,11 +71,11 @@ def update():
     if not top or not os.path.samefile(top, HERE): raise OSError(f'this folder was not installed with git clone, so it cannot update itself. Get {tag} from {PAGE}')
     if git('status', '--porcelain', '--untracked-files=no'): raise OSError('files in this folder were changed by hand; nothing was updated. See: git status')
     old, before = git('rev-parse', 'HEAD'), packages()
-    git('fetch', '--quiet', 'origin', f'refs/tags/{tag}:refs/tags/{tag}'); git('merge', '--quiet', '--ff-only', f'refs/tags/{tag}')
+    git('fetch', '--quiet', 'origin', f'refs/tags/{tag}:refs/tags/{tag}'); swap('merge', '--quiet', '--ff-only', f'refs/tags/{tag}')
     install = packages() != before
     try: ready(install)
     except OSError as e:
-        git('reset', '--quiet', '--keep', old)
+        swap('reset', '--quiet', '--keep', old)
         if install: ready(True)
         raise OSError(f'{tag} did not pass its check on this PC, {VERSION} is back in place. Reason: {e}')
     return f'updated from {VERSION} to {tag.lstrip("v")}. What is new: {os.path.join(HERE, "CHANGELOG.md")}'

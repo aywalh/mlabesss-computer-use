@@ -2,7 +2,7 @@
    python selftest/updatetest.py"""
 import os, re, shutil, stat, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TMP = tempfile.mkdtemp(prefix='mlabesss-update-'); SRC, USER = os.path.join(TMP, 'server'), os.path.join(TMP, 'user ü')
-ENV = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@t', GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@t', GIT_CONFIG_GLOBAL=os.devnull)
+ENV = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@t', GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@t', GIT_CONFIG_GLOBAL=os.devnull); ENV.pop('PYTHONDONTWRITEBYTECODE', None)   # with compiled copies, like on a user's PC
 
 
 def run(*a, cwd=None): return subprocess.run(a, cwd=cwd, env=ENV, capture_output=True, text=True, encoding='utf-8', errors='replace')
@@ -26,6 +26,7 @@ try:
     assert 'is the newest version' in update('v1.0.5'), 'same version'; assert 'is the newest version' in update('v0.9.0'), 'older version'
     release('1.0.6'); write(SRC, 'tool.py', 'half-finished work('); git('commit', '-qam', 'work in progress')
     out = update('v1.0.6'); assert 'updated from 1.0.5 to 1.0.6' in out and version() == '1.0.6' and read(USER, 'tool.py') == good, out
+    assert not [f for f in os.listdir(os.path.join(USER, '__pycache__')) if f.startswith('update.')], 'the compiled copy of the old version is still there'
     release('1.0.7'); out = update('v1.0.7'); assert '1.0.6 is back in place' in out and version() == '1.0.6' and read(USER, 'tool.py') == good, out   # tool.py is broken there
     release('1.0.8', tool=good); write(USER, 'uia.py', '# my own change\n'); out = update('v1.0.8'); assert 'changed by hand' in out and version() == '1.0.6' and read(USER, 'uia.py') == '# my own change\n', out
     git('checkout', '-q', '--', 'uia.py', cwd=USER); out = update('v1.0.8'); assert version() == '1.0.8', out
